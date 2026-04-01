@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>frogie's arcade v5</title>
+    <style>
+        :root {
+            --bg-color: #0d1117; /* Very dark grayish-black */
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #ffffff;
+            --sub-text-color: #768390;
+            --frog-green: #3fb950;
+            --glow-color: rgba(110, 231, 183, 0.3);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Starry Background */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px);
+            background-size: 550px 550px, 350px 350px;
+            background-position: 0 0, 40px 60px;
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        /* CONTAINER SPACING */
+        .container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: -60px;
+        }
+
+        /* *** TOP HEADER NAV *** */
+        .top-nav {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 10px 25px;
+            background-color: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .top-nav:hover {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        /* The space previously occupied by the teddy bear logo is left empty. */
+        .empty-spot {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Stylized SVG Icons for Simplification */
+        .top-nav svg {
+            width: 20px;
+            height: 20px;
+            fill: #bdc1c6;
+            transition: fill 0.2s;
+        }
+
+        .top-nav div:not(.bear-logo):not(.empty-spot):hover svg {
+            fill: #ffffff;
+        }
+
+        /* *** MAIN TITLE *** */
+        h1.title {
+            font-size: 32px;
+            font-weight: 500;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        /* *** ICON GRID *** */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .icon-grid div {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .icon-grid div:hover {
+            transform: scale(1.05);
+        }
+
+        /* Icons with specific styling */
+        .icon-waves { background: linear-gradient(135deg, #a855f7, #ec4899); font-size: 24px; color: white;}
+        .icon-movies { background: linear-gradient(135deg, #7c3aed, #4f46e5); flex-direction: column;}
+        .icon-tiktok { background-color: #000000; border: 1px solid #333;}
+        .icon-twitch { background-color: #9146ff;}
+        .icon-youtube { background-color: #ff0000;}
+        .icon-discord { background-color: #5865f2;}
+
+        .icon-grid svg { width: 28px; height: 28px; }
+        .icon-movies svg { width: 20px; height: 20px; }
+        
+        .movies-text { color: rgba(255, 255, 255, 0.9); font-size: 10px; font-weight: 600; margin-top: -3px;}
+
+        /* *** SEARCH BAR *** */
+        .search-form { width: 100%; max-width: 480px; }
+        .search-input {
+            width: 100%;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 12px 12px 12px 20px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+        .search-input:focus { border-color: var(--frog-green); background-color: #0d1117; }
+        .search-input::placeholder { color: #484f58; }
+
+        /* *** Bottom Action Button *** */
+        .action-button {
+            background-color: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--sub-text-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            margin-top: 30px;
+        }
+        .action-button:hover { background-color: rgba(255, 255, 255, 0.07); color: #ffffff; }
+
+        /* *** FOOTER NAV *** */
+        .footer-nav {
+            position: fixed;
+            bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 10px 20px;
+            background-color: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--sub-text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .footer-nav span:last-child { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav" onclick="doAprilFools()">
+        <div class="empty-spot"></div> <div>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 11h2v2H7zM15 11h2v2h-2z"/>
+                <path d="M22.1 6.5C21.4 5.3 20 4.5 18.5 4.5h-13C4 4.5 2.6 5.3 1.9 6.5 1.2 7.7 1 9.2 1 10.7v5.6c0 1.8 1.5 3.2 3.2 3.2h15.6c1.8 0 3.2-1.5 3.2-3.2v-5.6c0-1.5-.2-3-1-4.2zM19.8 16.3c0 .8-.6 1.4-1.4 1.4H5.6c-.8 0-1.4-.6-1.4-1.4V10.7c0-.8.1-1.6.5-2.2.3-.7.9-1.2 1.6-1.2h11.4c.7 0 1.3.5 1.6 1.2.3.6.5 1.4.5 2.2v5.6z"/>
+            </svg>
+        </div>
+
+        <div>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/>
+            </svg>
+        </div>
+
+        <div>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19.5 10c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5c-.7 0-1.3-.3-1.8-.7-.4-.3-.9-.6-1.4-.6h-3.3c-.5 0-1 .2-1.4.6-.4.4-1 .7-1.7.7-1.4 0-2.5-1.1-2.5-2.5s1.1-2.5 2.5-2.5c.7 0 1.3.3 1.7.7.4.3.9.6 1.4.6h3.3c.5 0 1-.2 1.4-.6.4-.4 1-.7 1.8-.7zM16 8.5h-3.3c-.7 0-1.3-.3-1.8-.7-.4-.4-1-.7-1.7-.7C6.6 7.1 4.5 9.2 4.5 11.8S6.6 16.5 9.2 16.5c.7 0 1.3-.3 1.7-.7.4-.3 1-.7 1.8-.7H16c.7 0 1.3.3 1.8.7.4.3 1 .7 1.7.7 2.6 0 4.7-2.1 4.7-4.7S22.1 7.1 19.5 7.1c-.7 0-1.3.3-1.8.7-.4.4-1 .7-1.7.7z"/>
+                <path d="M3.5 10c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5H2c-.8 0-1.5-.7-1.5-1.5S1.2 12 2 12h1.5zM2 8.5h1.5c.7 0 1.3.3 1.8.7.4.4 1 .7 1.7.7C8.6 9.9 10.1 8.4 10.1 6.5S8.6 3.1 6.7 3.1 3.3 4.6 3.3 6.5c0 .7.1 1.4.5 2l-.1.1H2c-1.1 0-2 .9-2 2s.9 2 2 2h1.5z"/>
+            </svg>
+        </div>
+
+        <div>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="title">frogie's arcade v5</h1>
+
+        <div class="icon-grid">
+            <div class="icon-waves" onclick="doAprilFools()">〰️</div>
+
+            <div class="icon-movies" onclick="doAprilFools()">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.1678 11.332C19.8336 11.7169 19.8336 12.6831 19.1678 13.068L5.33328 21.068C4.66661 21.453 3.83328 20.9723 3.83328 20.2V4.20001C3.83328 3.42771 4.66661 2.94701 5.33328 3.33196L19.1678 11.332Z" fill="white" fill-opacity="0.8"/>
+                </svg>
+                <span class="movies-text">movies</span>
+            </div>
+
+            <div class="icon-tiktok" onclick="doAprilFools()"><img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok" style="height: 24px; filter: brightness(0) invert(1);"></div>
+            <div class="icon-twitch" onclick="doAprilFools()"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Twitch_logo.svg" alt="Twitch" style="height: 24px; filter: brightness(0) invert(1);"></div>
+            <div class="icon-youtube" onclick="doAprilFools()"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png" alt="YouTube" style="height: 20px;"></div>
+            <div class="icon-discord" onclick="doAprilFools()"><img src="https://upload.wikimedia.org/wikipedia/commons/7/73/Discord_Color_Logo.svg" alt="Discord" style="height: 24px;"></div>
+        </div>
+
+        <form class="search-form" id="searchForm">
+            <input type="text" class="search-input" placeholder="search anything..." autofocus>
+        </form>
+
+        <button class="action-button" onclick="doAprilFools()">check V5 changelog</button>
+    </div>
+
+    <div class="footer-nav" onclick="doAprilFools()">
+        <span>online users: 2170</span>
+        <span>⚙️</span>
+        <span>👤</span>
+    </div>
+
+    <script>
+        // Main function to trigger the redirect
+        function doAprilFools() {
+            const query = encodeURIComponent("Imagine getting april fooled");
+            window.location.href = `https://www.google.com/search?q=${query}`;
+        }
+
+        // Handle search form submission (Enter press)
+        document.getElementById('searchForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Stop normal submission
+            doAprilFools();
+        });
+    </script>
+
+</body>
+</html>
